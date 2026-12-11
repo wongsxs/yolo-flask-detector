@@ -12,13 +12,15 @@ Aplikasi web deteksi objek berbasis **Ultralytics YOLO** dan **Flask**, tersedia
 ├── index.html              # Antarmuka web upload gambar
 ├── requirements.txt        # Daftar library Python
 ├── model/
-│   ├── best.pt             # Model YOLO custom (deteksi: cat)
+│   ├── cat.pt              # Model YOLO custom (deteksi: cat)
+│   ├── dog.pt              # Model YOLO custom (deteksi: dog)
 │   └── coba.pt             # Model YOLO bawaan (deteksi gestur tangan)
 └── realtime/
     ├── app.py              # Server Flask untuk deteksi webcam real-time
     ├── index.html          # Antarmuka web stream kamera
     └── model/
-        ├── best.pt
+        ├── cat.pt
+        ├── dog.pt
         └── coba.pt
 ```
 

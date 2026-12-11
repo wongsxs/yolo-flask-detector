@@ -6,7 +6,7 @@ from flask import Flask, request, jsonify, send_from_directory
 from ultralytics import YOLO
 
 app = Flask(__name__)
-MODEL_PATH = 'model/best.pt'
+MODEL_PATH = 'model/cat.pt'
 
 try:
     yolo_model = YOLO(MODEL_PATH)

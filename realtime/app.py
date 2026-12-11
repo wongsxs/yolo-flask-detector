@@ -5,7 +5,7 @@ from ultralytics import YOLO
 app = Flask(__name__)
 
 # sesuaikan nama sesuaii model yang anda milikii, jangan pakai rename dulu, jangan pakai best.pt
-MODEL_PATH = 'model/best.pt'
+MODEL_PATH = 'model/cat.pt'
 yolo_model = YOLO(MODEL_PATH)
 
 def video_stream_generator():
