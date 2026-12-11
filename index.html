@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YOLO Detector</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        #results { margin-top: 20px; padding: 15px; border: 1px solid #ccc; min-height: 100px; }
+        .result-item { margin-bottom: 10px; padding: 8px; border-bottom: 1px solid #eee; }
+        #previewImage { max-width: 100%; max-height: 500px; margin-top: 15px; display: none; border: 1px solid #ddd; }
+        .error { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>Deteksi Objek YOLO</h1>
+
+    <form id="uploadForm">
+        <label for="imageFile">Pilih Gambar:</label>
+        <input type="file" id="imageFile" name="file" accept="image/*" required>
+        <button type="submit">Deteksi</button>
+    </form>
+
+    <h2>Hasil Deteksi:</h2>
+    <div id="results">
+        <p>Hasil deteksi akan muncul di sini setelah Anda mengunggah gambar.</p>
+    </div>
+    <img id="previewImage" alt="Hasil Bounding Box" />
+
+    <script>
+        document.getElementById('uploadForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const formData = new FormData(e.target);
+            const resultsDiv = document.getElementById('results');
+            const previewImg = document.getElementById('previewImage');
+
+            resultsDiv.innerHTML = '<p>Sedang memproses...</p>';
+            previewImg.style.display = 'none';
+
+            fetch('/predict', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(err => { throw new Error(err.error || 'Server Error'); });
+                }
+                return response.json();
+            })
+            .then(data => {
+                resultsDiv.innerHTML = '';
+
+                if (data.image) {
+                    previewImg.src = data.image;
+                    previewImg.style.display = 'block';
+                }
+
+                if (!data.detections || data.detections.length === 0) {
+                    resultsDiv.innerHTML = '<p>Tidak ada objek yang terdeteksi.</p>';
+                    return;
+                }
+
+                data.detections.forEach((item, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'result-item';
+                    div.innerHTML = `
+                        <strong>#${index + 1} - ${item.class}</strong><br>
+                        Confidence: ${(item.confidence * 100).toFixed(1)}%<br>
+                        Bounding Box: [${item.box.join(', ')}]
+                    `;
+                    resultsDiv.appendChild(div);
+                });
+            })
+            .catch(error => {
+                resultsDiv.innerHTML = `<p class="error">Gagal: ${error.message}</p>`;
+            });
+        });
+    </script>
+</body>
+</html>
