@@ -5,6 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Real-Time YOLO Detection TI UMNU Kebumen</title>
     <style>
+        :root {
+            --bg: #05020b;
+            --panel: rgba(16, 10, 30, 0.88);
+            --border: rgba(168, 85, 247, 0.32);
+            --purple: #a855f7;
+            --lavender: #c084fc;
+            --text: #f5f3ff;
+            --muted: #a78bfa;
+        }
+
         * {
             box-sizing: border-box;
             margin: 0;
@@ -14,46 +24,49 @@
         body {
             font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
             background:
-                radial-gradient(circle at 50% 0%, rgba(147, 51, 234, 0.28), transparent 60%),
-                #07040e;
-            color: #f5f3ff;
+                radial-gradient(circle at 20% 0%, rgba(147, 51, 234, 0.25), transparent 50%),
+                radial-gradient(circle at 80% 100%, rgba(107, 33, 168, 0.22), transparent 50%),
+                var(--bg);
+            color: var(--text);
             min-height: 100vh;
+            padding: 20px 16px;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 24px 16px;
         }
 
-        .card {
+        .dashboard {
             width: 100%;
-            max-width: 780px;
-            background: rgba(20, 12, 36, 0.88);
-            border: 1px solid rgba(168, 85, 247, 0.35);
-            border-radius: 18px;
-            padding: 24px;
-            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 28px rgba(147, 51, 234, 0.16);
-            text-align: center;
+            max-width: 1120px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
         }
 
-        .header {
+        /* Top HUD Bar */
+        .topbar {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px 20px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 12px;
-            margin-bottom: 18px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
         }
 
-        .title-wrap {
+        .brand {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 14px;
         }
 
         .rinnegan-icon {
-            width: 38px;
-            height: 38px;
-            filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.6));
+            width: 44px;
+            height: 44px;
+            filter: drop-shadow(0 0 10px rgba(168, 85, 247, 0.7));
             animation: slowSpin 16s linear infinite;
         }
 
@@ -62,24 +75,35 @@
             to { transform: rotate(360deg); }
         }
 
-        h1 {
-            font-size: 1.45rem;
+        .brand h1 {
+            font-size: 1.25rem;
             font-weight: 700;
-            text-shadow: 0 0 14px rgba(168, 85, 247, 0.35);
+            letter-spacing: 0.3px;
         }
 
-        .live-badge {
+        .brand p {
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .status-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pill {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            padding: 5px 14px;
+            padding: 6px 14px;
             border-radius: 999px;
-            background: rgba(168, 85, 247, 0.16);
-            border: 1px solid rgba(192, 132, 252, 0.45);
-            color: #e9d5ff;
             font-size: 0.78rem;
             font-weight: 600;
-            letter-spacing: 0.8px;
+            letter-spacing: 0.7px;
+            background: rgba(168, 85, 247, 0.15);
+            border: 1px solid rgba(192, 132, 252, 0.45);
+            color: #e9d5ff;
         }
 
         .dot {
@@ -93,73 +117,335 @@
 
         @keyframes pulse {
             0%, 100% { opacity: 1; }
-            50% { opacity: 0.3; }
+            50% { opacity: 0.25; }
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 290px;
+            gap: 16px;
+            align-items: stretch;
+        }
+
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Camera Viewport */
+        .viewport-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
         }
 
         .stream-box {
             position: relative;
-            background: #040208;
-            border: 1px solid rgba(168, 85, 247, 0.4);
+            background: #030107;
+            border: 1px solid rgba(168, 85, 247, 0.45);
             border-radius: 12px;
             overflow: hidden;
             display: flex;
             align-items: center;
             justify-content: center;
-            min-height: 360px;
-            box-shadow: inset 0 0 24px rgba(147, 51, 234, 0.18);
+            min-height: 440px;
+        }
+
+        #videoStream {
+            width: 100%;
+            height: auto;
+            display: block;
+            transition: transform 0.2s ease;
+        }
+
+        #videoStream.mirrored {
+            transform: scaleX(-1);
+        }
+
+        /* Rinnegan HUD Overlay */
+        .hud-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            transition: opacity 0.25s;
+        }
+
+        .hud-overlay.hidden {
+            opacity: 0;
+        }
+
+        .hud-vignette {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle, transparent 58%, rgba(46, 16, 101, 0.42) 100%);
+        }
+
+        .scan-line {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(192, 132, 252, 0.85), transparent);
+            box-shadow: 0 0 14px rgba(168, 85, 247, 0.9);
+            animation: scanSweep 3.4s ease-in-out infinite;
+        }
+
+        @keyframes scanSweep {
+            0% { top: 4%; opacity: 0; }
+            15% { opacity: 0.85; }
+            85% { opacity: 0.85; }
+            100% { top: 96%; opacity: 0; }
+        }
+
+        .reticle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 120px;
+            height: 120px;
+            transform: translate(-50%, -50%);
+            opacity: 0.22;
         }
 
         .corner {
             position: absolute;
-            width: 22px;
-            height: 22px;
+            width: 24px;
+            height: 24px;
             border-color: #c084fc;
             border-style: solid;
-            pointer-events: none;
-            z-index: 2;
         }
-        .tl { top: 10px; left: 10px; border-width: 3px 0 0 3px; border-top-left-radius: 4px; }
-        .tr { top: 10px; right: 10px; border-width: 3px 3px 0 0; border-top-right-radius: 4px; }
-        .bl { bottom: 10px; left: 10px; border-width: 0 0 3px 3px; border-bottom-left-radius: 4px; }
-        .br { bottom: 10px; right: 10px; border-width: 0 3px 3px 0; border-bottom-right-radius: 4px; }
+        .tl { top: 12px; left: 12px; border-width: 3px 0 0 3px; border-top-left-radius: 4px; }
+        .tr { top: 12px; right: 12px; border-width: 3px 3px 0 0; border-top-right-radius: 4px; }
+        .bl { bottom: 12px; left: 12px; border-width: 0 0 3px 3px; border-bottom-left-radius: 4px; }
+        .br { bottom: 12px; right: 12px; border-width: 0 3px 3px 0; border-bottom-right-radius: 4px; }
 
-        img {
-            width: 100%;
-            max-width: 720px;
-            height: auto;
-            display: block;
+        .hud-tag {
+            position: absolute;
+            bottom: 14px;
+            left: 20px;
+            font-family: Consolas, monospace;
+            font-size: 0.72rem;
+            color: #d8b4fe;
+            background: rgba(7, 4, 14, 0.65);
+            padding: 3px 8px;
+            border-radius: 4px;
+            border: 1px solid rgba(168, 85, 247, 0.35);
         }
 
-        .footer {
-            margin-top: 14px;
+        /* Side Telemetry Panel */
+        .side-panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 16px;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+        }
+
+        .panel-title {
             font-size: 0.85rem;
-            color: #a78bfa;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.9px;
+            color: #d8b4fe;
+            margin-bottom: 12px;
+        }
+
+        .stat-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .stat-item {
+            background: rgba(7, 4, 14, 0.65);
+            border: 1px solid rgba(168, 85, 247, 0.25);
+            border-radius: 10px;
+            padding: 10px 12px;
+        }
+
+        .stat-label {
+            font-size: 0.72rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .stat-val {
+            font-family: Consolas, monospace;
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: #f5f3ff;
+            margin-top: 3px;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(192, 132, 252, 0.35);
+            background: rgba(147, 51, 234, 0.18);
+            color: #f5f3ff;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn:hover {
+            background: rgba(147, 51, 234, 0.35);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #7e22ce, #a855f7);
+            border-color: rgba(216, 180, 254, 0.45);
+            box-shadow: 0 4px 16px rgba(147, 51, 234, 0.35);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #6b21a8, #9333ea);
         }
     </style>
 </head>
 <body>
-    <div class="card">
-        <div class="header">
-            <div class="title-wrap">
+    <div class="dashboard">
+        <header class="topbar">
+            <div class="brand">
                 <svg class="rinnegan-icon" viewBox="0 0 100 100" aria-hidden="true">
                     <circle cx="50" cy="50" r="46" fill="#2e1065" stroke="#c084fc" stroke-width="3"/>
-                    <circle cx="50" cy="50" r="34" fill="none" stroke="#a855f7" stroke-width="2"/>
-                    <circle cx="50" cy="50" r="22" fill="none" stroke="#c084fc" stroke-width="2"/>
-                    <circle cx="50" cy="50" r="10" fill="none" stroke="#d8b4fe" stroke-width="2"/>
-                    <circle cx="50" cy="50" r="4" fill="#07040e" stroke="#e9d5ff" stroke-width="1.5"/>
+                    <circle cx="50" cy="50" r="35" fill="none" stroke="#a855f7" stroke-width="2"/>
+                    <circle cx="50" cy="50" r="24" fill="none" stroke="#c084fc" stroke-width="2"/>
+                    <circle cx="50" cy="50" r="13" fill="none" stroke="#d8b4fe" stroke-width="2"/>
+                    <circle cx="50" cy="50" r="5" fill="#05020b" stroke="#e9d5ff" stroke-width="1.5"/>
                 </svg>
-                <h1>Deteksi Real-Time YOLO</h1>
+                <div>
+                    <h1>Rinnegan Vision • Real-Time YOLO</h1>
+                    <p>TI UMNU Kebumen — Deteksi Objek Kamera Langsung</p>
+                </div>
             </div>
-            <span class="live-badge"><span class="dot"></span> RINNEGAN VISION • LIVE</span>
+            <div class="status-group">
+                <span class="pill"><span class="dot"></span> STREAM ACTIVE</span>
+            </div>
+        </header>
+
+        <div class="main-grid">
+            <section class="viewport-card">
+                <div class="stream-box">
+                    <img id="videoStream" src="/video_stream" alt="Stream kamera gagal dimuat.">
+                    <div class="hud-overlay" id="hudOverlay">
+                        <div class="hud-vignette"></div>
+                        <div class="scan-line"></div>
+                        <svg class="reticle" viewBox="0 0 100 100" aria-hidden="true">
+                            <circle cx="50" cy="50" r="44" fill="none" stroke="#c084fc" stroke-width="1.5" stroke-dasharray="6 4"/>
+                            <circle cx="50" cy="50" r="28" fill="none" stroke="#a855f7" stroke-width="1.5"/>
+                            <circle cx="50" cy="50" r="12" fill="none" stroke="#d8b4fe" stroke-width="1.5"/>
+                            <line x1="50" y1="0" x2="50" y2="20" stroke="#c084fc" stroke-width="1.5"/>
+                            <line x1="50" y1="80" x2="50" y2="100" stroke="#c084fc" stroke-width="1.5"/>
+                            <line x1="0" y1="50" x2="20" y2="50" stroke="#c084fc" stroke-width="1.5"/>
+                            <line x1="80" y1="50" x2="100" y2="50" stroke="#c084fc" stroke-width="1.5"/>
+                        </svg>
+                        <span class="corner tl"></span>
+                        <span class="corner tr"></span>
+                        <span class="corner bl"></span>
+                        <span class="corner br"></span>
+                        <span class="hud-tag" id="hudClock">SCANNING • 00:00:00</span>
+                    </div>
+                </div>
+            </section>
+
+            <aside class="side-panel">
+                <div>
+                    <div class="panel-title">System Telemetry</div>
+                    <div class="stat-list">
+                        <div class="stat-item">
+                            <div class="stat-label">Vision Engine</div>
+                            <div class="stat-val">Ultralytics YOLO</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Input Resolution</div>
+                            <div class="stat-val" id="resVal">640 × 480 (MJPEG)</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Scanner Status</div>
+                            <div class="stat-val" style="color:#c084fc;">● Rinnegan Active</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <div class="panel-title" style="margin-bottom:4px;">Kontrol Tampilan</div>
+                    <button type="button" class="btn btn-primary" id="snapBtn">Ambil Snapshot</button>
+                    <button type="button" class="btn" id="hudBtn">Sembunyikan HUD</button>
+                    <button type="button" class="btn" id="mirrorBtn">Mirror Kamera</button>
+                </div>
+            </aside>
         </div>
-        <div class="stream-box">
-            <span class="corner tl"></span>
-            <span class="corner tr"></span>
-            <span class="corner bl"></span>
-            <span class="corner br"></span>
-            <img id="videoStream" src="/video_stream" alt="Stream kamera gagal dimuat.">
-        </div>
-        <p class="footer">TI UMNU Kebumen • Pemindaian langsung dari webcam dengan Ultralytics YOLO</p>
     </div>
+
+    <script>
+        const videoStream = document.getElementById('videoStream');
+        const hudOverlay = document.getElementById('hudOverlay');
+        const hudBtn = document.getElementById('hudBtn');
+        const mirrorBtn = document.getElementById('mirrorBtn');
+        const snapBtn = document.getElementById('snapBtn');
+        const hudClock = document.getElementById('hudClock');
+        const resVal = document.getElementById('resVal');
+
+        setInterval(() => {
+            const now = new Date();
+            hudClock.textContent = `SCANNING • ${now.toLocaleTimeString('id-ID', { hour12: false })}`;
+        }, 1000);
+
+        videoStream.addEventListener('load', () => {
+            if (videoStream.naturalWidth > 0) {
+                resVal.textContent = `${videoStream.naturalWidth} × ${videoStream.naturalHeight} (MJPEG)`;
+            }
+        });
+
+        hudBtn.addEventListener('click', () => {
+            const hidden = hudOverlay.classList.toggle('hidden');
+            hudBtn.textContent = hidden ? 'Tampilkan HUD' : 'Sembunyikan HUD';
+        });
+
+        mirrorBtn.addEventListener('click', () => {
+            const mirrored = videoStream.classList.toggle('mirrored');
+            mirrorBtn.textContent = mirrored ? 'Normal Kamera' : 'Mirror Kamera';
+        });
+
+        snapBtn.addEventListener('click', () => {
+            const canvas = document.createElement('canvas');
+            const w = videoStream.naturalWidth || 640;
+            const h = videoStream.naturalHeight || 480;
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            if (videoStream.classList.contains('mirrored')) {
+                ctx.translate(w, 0);
+                ctx.scale(-1, 1);
+            }
+            ctx.drawImage(videoStream, 0, 0, w, h);
+            const link = document.createElement('a');
+            link.download = `rinnegan_snapshot_${Date.now()}.jpg`;
+            link.href = canvas.toDataURL('image/jpeg', 0.95);
+            link.click();
+        });
+    </script>
 </body>
 </html>
