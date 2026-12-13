@@ -3,18 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>YOLO Detector</title>
+    <title>Rinnegan YOLO Detector</title>
     <style>
         :root {
-            --bg: #0f172a;
-            --card: #1e293b;
-            --card-border: #334155;
-            --text: #f8fafc;
-            --muted: #94a3b8;
-            --primary: #3b82f6;
-            --primary-hover: #2563eb;
-            --accent: #10b981;
-            --danger: #ef4444;
+            --bg: #07040e;
+            --card: rgba(20, 12, 36, 0.88);
+            --card-border: rgba(168, 85, 247, 0.28);
+            --text: #f5f3ff;
+            --muted: #a78bfa;
+            --primary: #9333ea;
+            --primary-hover: #7e22ce;
+            --glow: rgba(168, 85, 247, 0.45);
+            --accent: #c084fc;
+            --danger: #f87171;
         }
 
         * {
@@ -25,14 +26,17 @@
 
         body {
             font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            background: radial-gradient(circle at top, #1e293b 0%, #0f172a 65%);
+            background:
+                radial-gradient(circle at 50% -10%, rgba(147, 51, 234, 0.28), transparent 55%),
+                radial-gradient(circle at 85% 90%, rgba(107, 33, 168, 0.2), transparent 45%),
+                var(--bg);
             color: var(--text);
             min-height: 100vh;
-            padding: 32px 16px;
+            padding: 28px 16px;
         }
 
         .container {
-            max-width: 980px;
+            max-width: 1000px;
             margin: 0 auto;
         }
 
@@ -41,18 +45,31 @@
             margin-bottom: 28px;
         }
 
+        .rinnegan-emblem {
+            width: 68px;
+            height: 68px;
+            margin: 0 auto 12px;
+            filter: drop-shadow(0 0 14px var(--glow));
+            animation: slowSpin 18s linear infinite;
+        }
+
+        @keyframes slowSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
         .badge {
             display: inline-block;
-            padding: 4px 12px;
+            padding: 4px 14px;
             border-radius: 999px;
-            background: rgba(59, 130, 246, 0.15);
-            color: #60a5fa;
+            background: rgba(168, 85, 247, 0.14);
+            color: #d8b4fe;
             font-size: 12px;
             font-weight: 600;
-            letter-spacing: 0.5px;
+            letter-spacing: 1px;
             text-transform: uppercase;
             margin-bottom: 10px;
-            border: 1px solid rgba(59, 130, 246, 0.3);
+            border: 1px solid rgba(168, 85, 247, 0.35);
         }
 
         h1 {
@@ -60,10 +77,12 @@
             font-weight: 700;
             letter-spacing: -0.02em;
             margin-bottom: 6px;
+            text-shadow: 0 0 20px rgba(168, 85, 247, 0.3);
         }
 
         header p {
-            color: var(--muted);
+            color: #c4b5fd;
+            opacity: 0.85;
             font-size: 0.95rem;
         }
 
@@ -85,33 +104,36 @@
             border: 1px solid var(--card-border);
             border-radius: 16px;
             padding: 22px;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(216, 180, 254, 0.08);
+            backdrop-filter: blur(10px);
         }
 
         .card h2 {
             font-size: 1.05rem;
             font-weight: 600;
             margin-bottom: 16px;
+            color: #e9d5ff;
             display: flex;
             align-items: center;
-            gap: 8px;
+            justify-content: space-between;
         }
 
         .dropzone {
-            border: 2px dashed #475569;
+            border: 2px dashed rgba(168, 85, 247, 0.45);
             border-radius: 12px;
             padding: 28px 16px;
             text-align: center;
             cursor: pointer;
-            transition: border-color 0.2s, background 0.2s;
-            background: rgba(15, 23, 42, 0.45);
+            transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+            background: rgba(12, 7, 24, 0.6);
             position: relative;
         }
 
         .dropzone:hover,
         .dropzone.dragover {
-            border-color: var(--primary);
-            background: rgba(59, 130, 246, 0.08);
+            border-color: #c084fc;
+            background: rgba(147, 51, 234, 0.12);
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.2);
         }
 
         .dropzone input[type="file"] {
@@ -122,8 +144,10 @@
         }
 
         .dropzone-icon {
-            font-size: 2rem;
-            margin-bottom: 8px;
+            width: 44px;
+            height: 44px;
+            margin: 0 auto 10px;
+            opacity: 0.9;
         }
 
         .dropzone-text {
@@ -133,14 +157,14 @@
 
         .dropzone-sub {
             font-size: 0.8rem;
-            color: var(--muted);
+            color: #a78bfa;
             margin-top: 4px;
         }
 
         .file-name {
             margin-top: 12px;
             font-size: 0.85rem;
-            color: #93c5fd;
+            color: #d8b4fe;
             word-break: break-all;
             display: none;
         }
@@ -152,7 +176,7 @@
             border-radius: 10px;
             margin-top: 14px;
             display: none;
-            background: #0f172a;
+            background: #05020a;
             border: 1px solid var(--card-border);
         }
 
@@ -160,22 +184,24 @@
             width: 100%;
             margin-top: 16px;
             padding: 12px 18px;
-            border: none;
+            border: 1px solid rgba(216, 180, 254, 0.3);
             border-radius: 10px;
-            background: var(--primary);
+            background: linear-gradient(135deg, #7e22ce, #a855f7);
             color: #fff;
             font-size: 0.95rem;
             font-weight: 600;
             cursor: pointer;
-            transition: background 0.2s, transform 0.1s;
+            transition: filter 0.2s, transform 0.1s, box-shadow 0.2s;
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
+            box-shadow: 0 4px 18px rgba(147, 51, 234, 0.35);
         }
 
         .btn:hover:not(:disabled) {
-            background: var(--primary-hover);
+            filter: brightness(1.1);
+            box-shadow: 0 6px 24px rgba(168, 85, 247, 0.5);
         }
 
         .btn:active:not(:disabled) {
@@ -187,9 +213,29 @@
             cursor: not-allowed;
         }
 
+        .btn-secondary {
+            display: none;
+            width: 100%;
+            margin-top: 12px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(168, 85, 247, 0.4);
+            background: rgba(147, 51, 234, 0.14);
+            color: #e9d5ff;
+            font-size: 0.88rem;
+            font-weight: 600;
+            text-align: center;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(147, 51, 234, 0.28);
+        }
+
         .spinner {
-            width: 16px;
-            height: 16px;
+            width: 18px;
+            height: 18px;
             border: 2px solid rgba(255, 255, 255, 0.35);
             border-top-color: #fff;
             border-radius: 50%;
@@ -207,8 +253,9 @@
             object-fit: contain;
             border-radius: 12px;
             display: none;
-            background: #0f172a;
-            border: 1px solid var(--card-border);
+            background: #05020a;
+            border: 1px solid rgba(192, 132, 252, 0.45);
+            box-shadow: 0 0 20px rgba(147, 51, 234, 0.2);
             margin-bottom: 16px;
         }
 
@@ -217,17 +264,18 @@
         }
 
         .placeholder {
-            color: var(--muted);
+            color: #a78bfa;
             font-size: 0.9rem;
             text-align: center;
             padding: 36px 12px;
-            border: 1px dashed var(--card-border);
+            border: 1px dashed rgba(168, 85, 247, 0.3);
             border-radius: 10px;
+            background: rgba(10, 6, 20, 0.45);
         }
 
         .result-item {
-            background: rgba(15, 23, 42, 0.6);
-            border: 1px solid var(--card-border);
+            background: rgba(12, 7, 24, 0.75);
+            border: 1px solid rgba(168, 85, 247, 0.3);
             border-radius: 10px;
             padding: 12px 14px;
             margin-bottom: 10px;
@@ -247,6 +295,7 @@
         .class-label {
             font-weight: 600;
             font-size: 0.95rem;
+            color: #f5f3ff;
         }
 
         .conf-badge {
@@ -254,14 +303,14 @@
             font-weight: 600;
             padding: 2px 10px;
             border-radius: 999px;
-            background: rgba(16, 185, 129, 0.15);
-            color: #34d399;
-            border: 1px solid rgba(16, 185, 129, 0.3);
+            background: rgba(168, 85, 247, 0.2);
+            color: #e9d5ff;
+            border: 1px solid rgba(192, 132, 252, 0.4);
         }
 
         .progress-track {
             height: 6px;
-            background: #334155;
+            background: #2e1065;
             border-radius: 999px;
             overflow: hidden;
             margin-bottom: 8px;
@@ -269,19 +318,20 @@
 
         .progress-fill {
             height: 100%;
-            background: linear-gradient(90deg, #3b82f6, #10b981);
+            background: linear-gradient(90deg, #7e22ce, #c084fc);
             border-radius: 999px;
+            box-shadow: 0 0 8px rgba(192, 132, 252, 0.6);
         }
 
         .bbox-text {
             font-family: Consolas, monospace;
             font-size: 0.78rem;
-            color: var(--muted);
+            color: #a78bfa;
         }
 
         .error {
-            background: rgba(239, 68, 68, 0.12);
-            border: 1px solid rgba(239, 68, 68, 0.35);
+            background: rgba(239, 68, 68, 0.14);
+            border: 1px solid rgba(248, 113, 113, 0.4);
             color: #fca5a5;
             padding: 12px 14px;
             border-radius: 10px;
@@ -292,18 +342,31 @@
 <body>
     <div class="container">
         <header>
-            <span class="badge">Computer Vision • Ultralytics YOLO</span>
+            <svg class="rinnegan-emblem" viewBox="0 0 100 100" aria-hidden="true">
+                <circle cx="50" cy="50" r="46" fill="#2e1065" stroke="#c084fc" stroke-width="2.5"/>
+                <circle cx="50" cy="50" r="38" fill="none" stroke="#a855f7" stroke-width="1.8"/>
+                <circle cx="50" cy="50" r="30" fill="none" stroke="#c084fc" stroke-width="1.8"/>
+                <circle cx="50" cy="50" r="22" fill="none" stroke="#a855f7" stroke-width="1.8"/>
+                <circle cx="50" cy="50" r="14" fill="none" stroke="#d8b4fe" stroke-width="1.8"/>
+                <circle cx="50" cy="50" r="6" fill="#090514" stroke="#e9d5ff" stroke-width="1.5"/>
+            </svg>
+            <span class="badge">Rinnegan Vision • Ultralytics YOLO</span>
             <h1>Deteksi Objek YOLO</h1>
-            <p>Unggah gambar untuk mendeteksi objek secara otomatis beserta tingkat keyakinannya.</p>
+            <p>Aktifkan pemindaian Rinnegan untuk mendeteksi objek pada gambar secara otomatis.</p>
         </header>
 
         <div class="grid">
             <section class="card">
-                <h2>📤 Unggah Gambar</h2>
+                <h2><span>Input Gambar</span></h2>
                 <form id="uploadForm">
                     <div class="dropzone" id="dropzone">
                         <input type="file" id="imageFile" name="file" accept="image/*" required>
-                        <div class="dropzone-icon">🖼️</div>
+                        <svg class="dropzone-icon" viewBox="0 0 100 100" aria-hidden="true">
+                            <circle cx="50" cy="50" r="42" fill="none" stroke="#a855f7" stroke-width="3"/>
+                            <circle cx="50" cy="50" r="28" fill="none" stroke="#c084fc" stroke-width="2.5"/>
+                            <circle cx="50" cy="50" r="14" fill="none" stroke="#d8b4fe" stroke-width="2"/>
+                            <circle cx="50" cy="50" r="5" fill="#e9d5ff"/>
+                        </svg>
                         <div class="dropzone-text">Klik atau seret gambar ke sini</div>
                         <div class="dropzone-sub">Mendukung JPG, PNG, JPEG, WEBP</div>
                     </div>
@@ -312,19 +375,20 @@
 
                     <button type="submit" class="btn" id="submitBtn">
                         <span class="spinner" id="spinner"></span>
-                        <span id="btnText">Mulai Deteksi</span>
+                        <span id="btnText">Pindai dengan Rinnegan</span>
                     </button>
                 </form>
             </section>
 
             <section class="card">
-                <h2>🎯 Hasil Deteksi</h2>
+                <h2><span>Hasil Pemindaian</span></h2>
                 <img id="previewImage" alt="Hasil Bounding Box" />
                 <div id="results">
                     <div class="placeholder">
                         Hasil deteksi akan muncul di sini setelah Anda mengunggah gambar.
                     </div>
                 </div>
+                <a id="downloadBtn" class="btn-secondary" download="hasil_deteksi.jpg">Simpan Gambar Hasil</a>
             </section>
         </div>
     </div>
@@ -337,6 +401,7 @@
         const submitBtn = document.getElementById('submitBtn');
         const spinner = document.getElementById('spinner');
         const btnText = document.getElementById('btnText');
+        const downloadBtn = document.getElementById('downloadBtn');
 
         function showLocalPreview(file) {
             if (!file) return;
@@ -384,9 +449,10 @@
 
             submitBtn.disabled = true;
             spinner.style.display = 'inline-block';
-            btnText.textContent = 'Sedang memproses...';
-            resultsDiv.innerHTML = '<div class="placeholder">Menganalisis gambar dengan model YOLO...</div>';
+            btnText.textContent = 'Memindai objek...';
+            resultsDiv.innerHTML = '<div class="placeholder">Rinnegan sedang menganalisis gambar...</div>';
             previewImg.style.display = 'none';
+            downloadBtn.style.display = 'none';
 
             fetch('/predict', {
                 method: 'POST',
@@ -404,6 +470,8 @@
                 if (data.image) {
                     previewImg.src = data.image;
                     previewImg.style.display = 'block';
+                    downloadBtn.href = data.image;
+                    downloadBtn.style.display = 'block';
                 }
 
                 if (!data.detections || data.detections.length === 0) {
@@ -434,7 +502,7 @@
             .finally(() => {
                 submitBtn.disabled = false;
                 spinner.style.display = 'none';
-                btnText.textContent = 'Mulai Deteksi';
+                btnText.textContent = 'Pindai dengan Rinnegan';
             });
         });
     </script>
