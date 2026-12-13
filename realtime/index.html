@@ -336,7 +336,7 @@
                     <circle cx="50" cy="50" r="5" fill="#05020b" stroke="#e9d5ff" stroke-width="1.5"/>
                 </svg>
                 <div>
-                    <h1>Rinnegan Vision • Real-Time YOLO</h1>
+                    <h1>AI Vision • Real-Time YOLO</h1>
                     <p>TI UMNU Kebumen — Deteksi Objek Kamera Langsung</p>
                 </div>
             </div>
@@ -384,7 +384,7 @@
                         </div>
                         <div class="stat-item">
                             <div class="stat-label">Scanner Status</div>
-                            <div class="stat-val" style="color:#c084fc;">● Rinnegan Active</div>
+                            <div class="stat-val" style="color:#c084fc;">● Scanner Active</div>
                         </div>
                     </div>
                 </div>
@@ -442,7 +442,7 @@
             }
             ctx.drawImage(videoStream, 0, 0, w, h);
             const link = document.createElement('a');
-            link.download = `rinnegan_snapshot_${Date.now()}.jpg`;
+            link.download = `yolo_snapshot_${Date.now()}.jpg`;
             link.href = canvas.toDataURL('image/jpeg', 0.95);
             link.click();
         });

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rinnegan YOLO Detector</title>
+    <title>YOLO Object Detector</title>
     <style>
         :root {
             --bg: #07040e;
@@ -350,9 +350,9 @@
                 <circle cx="50" cy="50" r="14" fill="none" stroke="#d8b4fe" stroke-width="1.8"/>
                 <circle cx="50" cy="50" r="6" fill="#090514" stroke="#e9d5ff" stroke-width="1.5"/>
             </svg>
-            <span class="badge">Rinnegan Vision • Ultralytics YOLO</span>
+            <span class="badge">AI Vision • Ultralytics YOLO</span>
             <h1>Deteksi Objek YOLO</h1>
-            <p>Aktifkan pemindaian Rinnegan untuk mendeteksi objek pada gambar secara otomatis.</p>
+            <p>Unggah gambar untuk mendeteksi objek secara otomatis dengan model YOLO.</p>
         </header>
 
         <div class="grid">
@@ -375,7 +375,7 @@
 
                     <button type="submit" class="btn" id="submitBtn">
                         <span class="spinner" id="spinner"></span>
-                        <span id="btnText">Pindai dengan Rinnegan</span>
+                        <span id="btnText">Mulai Deteksi</span>
                     </button>
                 </form>
             </section>
@@ -450,7 +450,7 @@
             submitBtn.disabled = true;
             spinner.style.display = 'inline-block';
             btnText.textContent = 'Memindai objek...';
-            resultsDiv.innerHTML = '<div class="placeholder">Rinnegan sedang menganalisis gambar...</div>';
+            resultsDiv.innerHTML = '<div class="placeholder">Sedang menganalisis gambar dengan model YOLO...</div>';
             previewImg.style.display = 'none';
             downloadBtn.style.display = 'none';
 
@@ -502,7 +502,7 @@
             .finally(() => {
                 submitBtn.disabled = false;
                 spinner.style.display = 'none';
-                btnText.textContent = 'Pindai dengan Rinnegan';
+                btnText.textContent = 'Mulai Deteksi';
             });
         });
     </script>
